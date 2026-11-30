@@ -4,10 +4,10 @@ import Test from "../tests/test.model.js";
 import { HttpError } from "../../utils/httpError.js";
 import { str } from "../../utils/clean.js";
 
-// Simple name lists used in dropdowns: test groups and sample types
+// Simple name lists used in dropdowns: test groups, sample types, parameter units and default results
 const masterSchema = new mongoose.Schema(
   {
-    kind: { type: String, enum: ["group", "sample"], required: true },
+    kind: { type: String, enum: ["group", "sample", "unit", "result"], required: true },
     name: { type: String, required: [true, "Name is required"], trim: true, maxlength: 60 },
   },
   { timestamps: true }
@@ -18,6 +18,8 @@ const Master = mongoose.model("Master", masterSchema);
 const DEFAULTS = {
   group: ["HEMATOLOGY", "SEROLOGY", "BIOCHEMISTRY", "URINE EXAMINATION", "CLINICAL PATHOLOGY"],
   sample: ["Blood", "Serum", "Urine", "Stool", "Sputum"],
+  unit: ["g/dL", "mg/dL", "%", "/cumm", "lakh/cumm", "million/cumm", "mm", "mm/hr", "U/L", "IU/L", "mg/L", "ng/mL", "ug/dL", "uIU/mL", "mEq/L", "mmol/L", "fL", "pg", "/hpf", "sec"],
+  result: ["NEGATIVE", "POSITIVE", "NON REACTIVE", "REACTIVE", "NIL", "ABSENT", "PRESENT", "NORMAL", "TRACE", "Pale Yellow", "Clear", "1:20", "1:40", "1:80", "1:160", "1:320"],
 };
 
 const router = Router({ mergeParams: true });

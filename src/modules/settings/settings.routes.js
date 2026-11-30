@@ -1,6 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import { str } from "../../utils/clean.js";
+import { HttpError } from "../../utils/httpError.js";
 
 // One document holds the lab's letterhead details and app defaults
 const settingsSchema = new mongoose.Schema(
@@ -22,6 +23,7 @@ const settingsSchema = new mongoose.Schema(
     startLabNo: { type: Number, default: 1 },
     discountBase: { type: String, enum: ["basic", "basic_extra"], default: "basic" }, // Self entries only
     commissionBase: { type: String, enum: ["basic", "basic_extra"], default: "basic" }, // Doctor entries only
+    adminPhoto: { type: String, default: "", select: false }, // small base64 image; only the /photo routes read it
   },
   { timestamps: true }
 );
@@ -50,6 +52,24 @@ router.patch("/", async (req, res) => {
   }
   await getSettings();
   res.json({ settings: await Settings.findOneAndUpdate({ key: "app" }, update, { new: true }) });
+});
+
+const PHOTO = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;
+const PHOTO_MAX_LENGTH = 300_000; // about 220 KB; the app resizes photos to 256px before upload
+
+router.get("/photo", async (_req, res) => {
+  const settings = await Settings.findOne({ key: "app" }).select("+adminPhoto");
+  res.json({ photo: settings?.adminPhoto ?? "" });
+});
+
+// Empty photo removes it
+router.put("/photo", async (req, res) => {
+  const photo = String(req.body?.photo ?? "");
+  if (photo.length > PHOTO_MAX_LENGTH) throw new HttpError(400, "The photo is too large. Choose a smaller image.");
+  if (photo && !PHOTO.test(photo)) throw new HttpError(400, "Upload a PNG, JPG or WEBP image");
+  await getSettings();
+  await Settings.updateOne({ key: "app" }, { adminPhoto: photo });
+  res.json({ photo });
 });
 
 export default router;

@@ -111,6 +111,7 @@ const reportSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+reportSchema.index({ date: -1, labNo: -1 }); // the patient list's sort order
 reportSchema.index({ "shares.report.token": 1 }, { sparse: true });
 reportSchema.index({ "shares.bill.token": 1 }, { sparse: true });
 reportSchema.index({ "shares.doctor.token": 1 }, { sparse: true });

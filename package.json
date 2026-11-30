@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "seed:sample": "node scripts/seed-sample.js",
+    "seed:sample:remove": "node scripts/seed-sample.js --remove",
     "pm2": "pm2 startOrRestart ecosystem.config.cjs",
     "pm2:logs": "pm2 logs jen-backend",
     "pm2:stop": "pm2 stop jen-backend"

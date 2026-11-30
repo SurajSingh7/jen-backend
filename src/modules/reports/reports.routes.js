@@ -175,7 +175,8 @@ router.get("/", async (req, res) => {
   const anyReceived = { $gt: ["$bill.received", 0] };
   const countIf = (condition) => ({ $sum: { $cond: [condition, 1, 0] } });
   const [reports, total, [sums], [payment], [result]] = await Promise.all([
-    Report.find(filter).sort({ date: -1, labNo: -1 }).skip((page - 1) * perPage).limit(perPage).select("labNo date patientInfo doctorName bill commission status tests.name"),
+    Report.find(filter).sort({ date: -1, labNo: -1 }).skip((page - 1) * perPage).limit(perPage).select("labNo date patientInfo doctorName bill commission status tests.name")
+      .lean(),
     Report.countDocuments(filter),
     Report.aggregate([{ $match: aggregateMatch(filter) }, { $group: { _id: null, net: { $sum: "$bill.net" }, received: { $sum: "$bill.received" }, balance: { $sum: "$bill.balance" }, pending: { $sum: { $cond: [{ $eq: ["$status", "Pending"] }, 1, 0] } } } }]),
     // Counts on the payment buttons ignore the payment filter itself

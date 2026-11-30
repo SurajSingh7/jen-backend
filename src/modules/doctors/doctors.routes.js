@@ -16,7 +16,7 @@ const fields = (body) => ({
 });
 
 router.get("/", async (_req, res) => {
-  res.json({ doctors: await Doctor.find().sort({ name: 1 }) });
+  res.json({ doctors: await Doctor.find().sort({ name: 1 }).lean() });
 });
 
 router.post("/", async (req, res) => {

@@ -37,8 +37,16 @@ function fields(body) {
 
 const router = Router();
 
-router.get("/", async (_req, res) => {
-  res.json({ tests: await Test.find().sort({ group: 1, name: 1 }) });
+// ?view=summary: names and price only (with a parameter count), for lists and dropdowns
+router.get("/", async (req, res) => {
+  if (req.query.view === "summary") {
+    const tests = await Test.aggregate([
+      { $sort: { group: 1, name: 1 } },
+      { $project: { group: 1, name: 1, shortName: 1, mrp: 1, paramCount: { $size: "$parameters" } } },
+    ]);
+    return res.json({ tests });
+  }
+  res.json({ tests: await Test.find().sort({ group: 1, name: 1 }).lean() });
 });
 
 router.post("/", async (req, res) => {
